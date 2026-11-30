@@ -37,8 +37,7 @@ npm run build:single
 
 This writes `dist/chiyu-house.html` and a ready-to-upload `site/` folder. Upload either to any
 static host and open the link on any device. On a desktop you can also double-click the HTML file
-to open it in Chrome, Edge or Safari. The live site offers the same file under Notes → Offline
-copy.
+to open it in Chrome, Edge or Safari. The live site offers the same file under Notes (说明) → offline copy.
 
 **Opening a saved copy from disk.** Browsers won't run module scripts on pages opened as files
 (`file://`), and a page built that way hangs on "Preparing materials…". This build avoids that:
@@ -93,10 +92,58 @@ Assets have content-hashed names, so they are cached for a year and updates stil
 Search engines are asked not to index the site (`robots.txt` and `noindex`), because it shows the
 layout of a private home. Anyone who has the link can still open it.
 
+**Installable app on other hosts.** Nothing extra is needed. The manifest, icons and service
+worker are part of the build, and every host above serves them over HTTPS, which installing
+requires.
+
 **Mainland China.** `github.io` and `netlify.app` usually open there, though sometimes slowly.
 `vercel.app` and `pages.dev` are often blocked. For reliable access inside China, use a custom
 domain on a mainland host (Alibaba Cloud OSS or Tencent Cloud COS static hosting), which needs an
 ICP licence.
+
+## Install on a phone (web app)
+
+The site is an installable web app (PWA). On a phone it opens full screen from its own home-screen
+icon and works offline once it has loaded.
+
+**iPhone / iPad:**
+1. Open https://zihuanghuang.github.io/chiyu-house/ in **Safari**. Chrome and Edge on iOS 16.4+
+   also work. Inside WeChat, tap ··· first, then "Open in Safari"; WeChat's own browser can't
+   install apps.
+2. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
+3. Open **赤屿老宅** from the home screen.
+
+**Android:** in Chrome, tap the "Install" banner the app shows, or menu ⋮ → **Install app**.
+
+**Desktop Chrome / Edge:** use the install icon in the address bar. Safari on macOS has File →
+Add to Dock.
+
+On phones the app shows a short install tip with the right steps for the browser. Closing it hides
+it for 14 days.
+
+**How offline and updates work.** At build time, `vite.config.js` generates `dist/sw.js`, a
+service worker. It stores the app (about 0.9 MB) on the device on first visit. When online, the
+page is fetched fresh, so a new deploy shows up the next time the app is opened. When offline, the
+stored copy opens. iPhone keeps home-screen apps' storage; Safari may clear a site's storage after
+weeks without a visit, and it is downloaded again on the next visit.
+
+**App icon.** The design is in `scripts/icon.svg`. Run `sh scripts/make-icons.sh` (uses Chrome on
+macOS) to regenerate the PNGs in `public/icons/`. `public/manifest.webmanifest` sets the name,
+colours and standalone display.
+
+## Security and data
+
+- **No keys, no accounts, no server.** The app is static files. It doesn't call any API, so there
+  are no keys to protect. A scan of the repo found no secrets or tokens committed.
+- **No personal data leaves the device.** Two preferences are kept in the browser's local storage:
+  the interface language, and when the install tip was closed.
+- **Locked down by default.** The hosted page carries a Content Security Policy, added at build in
+  `vite.config.js`. Only the site's own scripts can run, and nothing can be sent to other servers.
+  Netlify, Cloudflare and Vercel also get extra headers from `public/_headers` and `vercel.json`,
+  which turn off camera, microphone and location.
+- **Privacy of the design.** Anyone with the link can open the model. Search engines are asked not
+  to index it. If that's not private enough, use a host with password protection (Cloudflare
+  Access is free for up to 50 users), or Netlify's paid password protection.
 
 ## Language · 语言
 

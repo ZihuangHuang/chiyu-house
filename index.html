@@ -4,7 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1b1916" />
+  <!-- Installable web app (Add to Home Screen) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="赤屿老宅" />
+  <meta name="application-name" content="赤屿老宅" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="赤屿老宅改造 · 三维互动模型 / Chiyu House renovation · interactive 3D model" />
   <meta property="og:title" content="赤屿老宅 · Chiyu House" />
@@ -13,9 +21,6 @@
   <title>赤屿老宅 · Chiyu House</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./src/style.css" />
-  <!-- Optional web font, loaded without blocking: Google is unreachable in mainland China and the
-       page must still render at once with system fonts there. -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 </head>
 <body>
   <!--APP-->
@@ -140,6 +145,14 @@
           <li><b>Structure.</b> Façade openings, the void, the light well and the roof pavilion are conceptual. Verify them with a structural engineer before design development.</li>
         </ul>
 
+        <h4>Install on iPhone</h4>
+        <ol class="controls">
+          <li>Open the link in <b>Safari</b>. In WeChat, tap ··· first, then "Open in Safari".</li>
+          <li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li>
+          <li>Open <b>赤屿老宅</b> from the home screen. It runs full screen and works offline once it has loaded.</li>
+        </ol>
+        <p class="muted small-print">On Android, use Chrome's menu → Install app (or Add to Home screen).</p>
+
         <h4>Controls</h4>
         <ul class="controls">
           <li><b>Orbit:</b> drag to rotate, right-drag or two fingers to pan, scroll or pinch to zoom.</li>
@@ -188,6 +201,14 @@
           <li><b>结构：</b>立面开洞、通高空间、采光井和屋顶佛堂均为概念方案，深化设计前需结构工程师复核。</li>
         </ul>
 
+        <h4>添加到 iPhone 主屏幕</h4>
+        <ol class="controls">
+          <li>用 <b>Safari</b> 打开链接。在微信里请先点右上角“···”，选择“在 Safari 中打开”。</li>
+          <li>点底部的<b>分享</b>按钮，选择<b>添加到主屏幕</b>。</li>
+          <li>从主屏幕打开<b>赤屿老宅</b>，全屏显示；加载过一次后，没有网络也能打开。</li>
+        </ol>
+        <p class="muted small-print">安卓手机：在 Chrome 菜单中选择“安装应用”或“添加到主屏幕”。</p>
+
         <h4>操作方式</h4>
         <ul class="controls">
           <li><b>环视：</b>拖动旋转；右键拖动或双指拖动平移；滚轮或双指捏合缩放。</li>
@@ -216,6 +237,16 @@
     </div>
 
     <div class="toast" id="toast" role="status"></div>
+
+    <div class="install" id="install" hidden role="status">
+      <img class="install-icon" src="./icons/apple-touch-icon.png" alt="" width="44" height="44" />
+      <div class="install-text">
+        <b data-i18n="install.title">Install as an app</b>
+        <span id="install-msg"></span>
+      </div>
+      <button type="button" id="install-go" class="ghost" hidden data-i18n="install.go">Install</button>
+      <button type="button" id="install-close" class="close" aria-label="Close" data-i18n-aria="install.close">×</button>
+    </div>
 
     <div id="loader">
       <div class="load-card">

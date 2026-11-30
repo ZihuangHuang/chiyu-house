@@ -39,7 +39,6 @@ const full = `<!doctype html>
 <meta name="description" content="赤屿老宅改造 · 三维互动模型 / Chiyu House renovation · interactive 3D model">
 <title>赤屿老宅 · Chiyu House</title>
 <link rel="icon" href="${icon}">
-${fontAsync}
 <style>${css}</style>
 </head>
 <body>

@@ -618,6 +618,68 @@ addEventListener('resize', onResize);
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); requestRender(); } });
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); toast(t('toast.lost'), 8000); });
+// iOS may drop the GPU context while the home-screen app sits in the background; start fresh
+renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+
+// ------------------------------------------------------------------ installable app (PWA)
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap';
+function loadFont() {
+  // optional; added from script so it never blocks the first paint (Google is blocked in mainland China)
+  if (document.querySelector(`link[href="${FONT_URL}"]`)) return;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = FONT_URL;
+  document.head.appendChild(l);
+}
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// iPadOS reports itself as a Mac with touch; exclude Android so emulators and Android tablets don't match
+const isIOS = !/Android/i.test(navigator.userAgent) && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+let deferredPrompt = null;
+function registerServiceWorker() {
+  // only on the hosted build: not in development, not from disk, not inside an embedding page
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  if (!document.querySelector('link[rel="manifest"]')) return;
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+function installDismissed() {
+  try { return Date.now() - Number(localStorage.getItem('chiyu.installDismissed') || 0) < 14 * 864e5; } catch { return false; }
+}
+function showInstall(kind) {
+  const card = $('#install');
+  $('#install-msg').textContent = t('install.' + kind);
+  $('#install-go').hidden = kind !== 'prompt';
+  card.hidden = false;
+  card.dataset.kind = kind;
+}
+function maybeOfferInstall() {
+  if (!document.querySelector('link[rel="manifest"]') || isStandalone() || installDismissed() || !coarse) return;
+  if (inWeChat) showInstall('wechat');
+  else if (isIOS) showInstall('ios');
+  else if (deferredPrompt) showInstall('prompt');
+}
+function bindInstall() {
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (loaded) setTimeout(maybeOfferInstall, 1500);
+  });
+  addEventListener('appinstalled', () => { $('#install').hidden = true; toast(t('toast.installed'), 3000); });
+  $('#install-close').addEventListener('click', () => {
+    $('#install').hidden = true;
+    try { localStorage.setItem('chiyu.installDismissed', String(Date.now())); } catch { /* optional */ }
+  });
+  $('#install-go').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    $('#install').hidden = true;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch { /* ignore */ }
+    deferredPrompt = null;
+  });
+  onLang(() => { const k = $('#install').dataset.kind; if (k && !$('#install').hidden) showInstall(k); });
+  // iOS Safari zooms the whole page on pinch even with maximum-scale; the 3D view handles pinch itself
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+}
+let loaded = false;
 
 // Offer the single-file copy for offline use, only where the site actually hosts it
 function offerDownload() {
@@ -629,6 +691,7 @@ function offerDownload() {
 
 // ------------------------------------------------------------------ start
 (async () => {
+  loadFont();
   try {
     await build();
   } catch (e) {
@@ -638,6 +701,7 @@ function offerDownload() {
   }
   buildFloorRail();
   bindUI();
+  bindInstall();
   onLang(onLanguageChange);
   if (state.ao) setAO(true);
   setHint();
@@ -652,13 +716,16 @@ function offerDownload() {
   const pos = new THREE.Vector3(...v.pos).sub(tgt).multiplyScalar(k).add(tgt);
   flyTo(pos.toArray(), v.tgt, 2.2);
   offerDownload();
+  loaded = true;
+  registerServiceWorker();
+  setTimeout(maybeOfferInstall, 2500);
   $('#loader').classList.add('done');
   setTimeout(() => { $('#loader').hidden = true; }, 900);
   loop();
   // debugging / automation hook (also renders synchronously when the tab is in the background)
   window.__chiyu = {
     state, scene, camera, controls, renderer, setFloor, setVariant, enterWalk, exitWalk, setHour, flyTo, applySection, requestRender, plane, walker,
-    meshes: () => meshes, model: () => model,
+    meshes: () => meshes, model: () => model, showInstall,
     snap() { if (tween) stepTween(99); if (state.walk) walker.update(0.016); else controls.update(); render(); },
   };
 })();
