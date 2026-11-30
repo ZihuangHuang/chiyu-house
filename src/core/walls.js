@@ -152,9 +152,9 @@ function fill(B, o, t, op) {
         const hx = hingeAtA ? a : b;
         const along0 = hingeAtA ? hx : hx - 0.05, along1 = hingeAtA ? hx + 0.05 : hx;
         const off0 = s * (t / 2), off1 = s * (t / 2 + lw - 0.02);
-        const [x0, x1, z0, z1] = R(along0, along1, Math.min(off0, off1), Math.max(off0, off1));
-        // frame + glass of the open leaf, simplified as thin glass slab with bronze edges
-        B.box(x0, x1, y0, top - 0.03, z0, z1, 'glass', glassCat);
+        const [x0, x1, z0, z1] = R(along0 + 0.012, along1 - 0.012, Math.min(off0, off1) + 0.01, Math.max(off0, off1) - 0.01);
+        // open leaf: glass slab inside a bronze top and bottom rail
+        B.box(x0, x1, y0 + 0.13, top - 0.09, z0, z1, 'glass', glassCat);
         const [fx0, fx1, fz0, fz1] = R(along0, along1, Math.min(off0, off1), Math.min(off0, off1) + 0.0001 + Math.abs(off1 - off0));
         B.box(fx0, fx1, top - 0.08, top - 0.03, fz0, fz1, frame);
         B.box(fx0, fx1, y0, y0 + 0.12, fz0, fz1, frame);
@@ -192,8 +192,9 @@ function fill(B, o, t, op) {
 function leafPanel(B, o, a, b, y0, y1, off, frame, collide) {
   const f = 0.045;
   const R = (aa, bb, d0, d1) => rect(o, aa, bb, d0, d1);
-  let [x0, x1, z0, z1] = R(a, b, off - 0.01, off + 0.01);
-  B.box(x0, x1, y0, y1, z0, z1, 'glass', { cat: 'glass', collide });
+  // glass sits 1 cm inside the frame so no glass face lies in a frame face's plane
+  let [x0, x1, z0, z1] = R(a + 0.01, b - 0.01, off - 0.01, off + 0.01);
+  B.box(x0, x1, y0 + 0.01, y1 - 0.01, z0, z1, 'glass', { cat: 'glass', collide });
   const parts = [[a, a + f, y0, y1], [b - f, b, y0, y1], [a, b, y1 - f, y1], [a, b, y0, y0 + 0.1]];
   for (const [aa, bb, yy0, yy1] of parts) {
     [x0, x1, z0, z1] = R(aa, bb, off - 0.025, off + 0.025);

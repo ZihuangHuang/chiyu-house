@@ -93,7 +93,9 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 2.5;
 controls.maxDistance = 140;
-controls.maxPolarAngle = Math.PI * 0.495;
+// allow a modest upward look (eye-level views of the façades); the camera is kept above ground in the loop
+controls.maxPolarAngle = Math.PI * 0.6;
+const MIN_CAMERA_Y = -1.25; // 35 cm above the courtyard
 controls.screenSpacePanning = true;
 controls.zoomToCursor = !coarse;
 controls.rotateSpeed = coarse ? 0.7 : 0.9;
@@ -246,13 +248,13 @@ function focusFloor(id) {
 
 const VIEWS = [
   { en: 'Aerial', zh: '鸟瞰', pos: [-17, 22, 35], tgt: [6.2, 4.6, 8.5] },
-  { en: 'Courtyard', zh: '庭院', pos: [13.2, -0.2, 18.9], tgt: [5.4, 3.2, 11.0] },
-  { en: 'Street corner', zh: '路口街景', pos: [-5.6, -0.1, -7.2], tgt: [6.0, 4.5, 4.0] },
+  { en: 'Courtyard', zh: '庭院', pos: [0.9, 0.3, 17.5], tgt: [7.6, 2.2, 12.0], fov: 62 },
+  { en: 'Street corner', zh: '路口街景', pos: [-5.6, -0.1, -7.2], tgt: [6.0, 4.0, 4.0] },
   { en: 'Front elevation', zh: '南立面', pos: [6.2, 6.0, 52], tgt: [6.2, 6.0, 8.0], fov: 30 },
   { en: 'Plan view', zh: '俯视平面', pos: [6.2, 62, 8.4], tgt: [6.2, 0, 8.3] },
   { en: 'Main hall', zh: '堂屋', pos: [6.4, 1.55, 12.2], tgt: [6.4, 3.2, 6.0], floor: 'ALL' },
   { en: 'Roof terrace', zh: '屋顶露台', pos: [1.2, 13.3, 12.1], tgt: [6.8, 12.6, 4.5] },
-  { en: 'North lantern', zh: '北立面灯笼', pos: [9.5, 2.0, -11.5], tgt: [6.6, 7.0, 0.0] },
+  { en: 'North lantern', zh: '北立面灯笼', pos: [9.5, 2.0, -11.5], tgt: [6.6, 5.5, 0.0] },
 ];
 
 // ------------------------------------------------------------------ section planes
@@ -581,7 +583,10 @@ function loop() {
   let active = false;
   if (stepTween(dt)) active = true;
   if (state.walk) { if (walker.update(dt)) active = true; }
-  else if (controls.update()) active = true;
+  else {
+    if (controls.update()) active = true;
+    if (camera.position.y < MIN_CAMERA_Y) { camera.position.y = MIN_CAMERA_Y; active = true; }
+  }
   if (needsRender || active) {
     const t0 = performance.now();
     render();
@@ -726,6 +731,6 @@ function offerDownload() {
   window.__chiyu = {
     state, scene, camera, controls, renderer, setFloor, setVariant, enterWalk, exitWalk, setHour, flyTo, applySection, requestRender, plane, walker,
     meshes: () => meshes, model: () => model, showInstall,
-    snap() { if (tween) stepTween(99); if (state.walk) walker.update(0.016); else controls.update(); render(); },
+    snap() { if (tween) stepTween(99); if (state.walk) walker.update(0.016); else { controls.update(); camera.position.y = Math.max(camera.position.y, MIN_CAMERA_Y); } render(); },
   };
 })();

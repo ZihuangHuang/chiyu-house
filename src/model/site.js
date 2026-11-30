@@ -55,10 +55,9 @@ export function buildContext(B) {
     house(-19, -9.5, -17, -5.2, 7.4);
     house(16.2, 25.5, 1.0, 12.0, 10.8);
     house(18.5, 27.5, -15, -5.5, 9.2);
-    house(2.0, 12.5, 24, 33, 7.2);
     house(-16, -8, 16, 25, 7.0);
     house(17, 26, 16, 24, 7.6);
-    const trees = [[-5.0, 26], [-10, -2], [-12, 14.5], [14.5, 21.5], [20, 14], [6, -16.5], [-4.6, -12], [28, 2], [-20, 4], [9, 37], [15, 30]];
+    const trees = [[-5.0, 26], [-10, -2], [-12, 14.5], [14.5, 21.5], [20, 14], [6, -16.5], [-4.6, -12], [28, 2], [-20, 4], [19, 34], [15, 30]];
     for (const [x, z] of trees) F.tree(B, x, GRADE, z, { h: 5 + ((x * 7 + z) % 3), r: 2.2, leaf: 'leaf_mid', cat: 'context', clusters: 6 });
   });
 }
@@ -106,17 +105,18 @@ export function buildLandscape(B) {
     B.box(8.9, 11.6, y + 0.02, y + 0.35, 12.8, 13.25, 'ext_base');
     for (let x = 9.2; x < 11.6; x += 0.55) F.shrub(B, x, y + 0.35, 13.03, 0.28, 'leaf_dark');
     // reflecting pool on the axis of the main hall
-    B.box(3.1, 8.9, y, y + 0.08, 14.85, 15.15, 'ext_base');
-    B.box(3.1, 8.9, y, y + 0.08, 16.85, 17.15, 'ext_base');
-    B.box(3.1, 3.4, y, y + 0.08, 15.15, 16.85, 'ext_base');
-    B.box(8.6, 8.9, y, y + 0.08, 15.15, 16.85, 'ext_base');
-    B.box(3.4, 8.6, y - 0.4, y - 0.35, 15.15, 16.85, 'stone_dark');
-    B.box(3.4, 8.6, y - 0.12, y - 0.1, 15.15, 16.85, 'water');
+    // raised basin: basalt rim 36 cm high (a seat edge), water 6 cm below the rim
+    const rim = y + 0.36;
+    B.box(3.1, 8.9, y, rim, 14.85, 15.15, 'ext_base');
+    B.box(3.1, 8.9, y, rim, 16.85, 17.15, 'ext_base');
+    B.box(3.1, 3.4, y, rim, 15.15, 16.85, 'ext_base');
+    B.box(8.6, 8.9, y, rim, 15.15, 16.85, 'ext_base');
+    B.box(3.4, 8.6, y + 0.03, rim - 0.06, 15.15, 16.85, 'water');
     B.collider(3.4, 8.6, y, y + 1.2, 15.15, 16.85);
-    B.walkFlat(3.1, 8.9, 14.85, 15.15, y + 0.08); B.walkFlat(3.1, 8.9, 16.85, 17.15, y + 0.08);
-    // stepping-stone island with a sculptural pine at the pool's west end
-    B.cyl(4.35, 16.0, y - 0.1, y + 0.12, 0.55, 'boulder', { seg: 9 });
-    F.tree(B, 4.35, y + 0.1, 16.0, { kind: 'pine', h: 3.6, r: 1.9, lean: 1.0, pads: 7 });
+    B.walkFlat(3.1, 8.9, 14.85, 15.15, rim); B.walkFlat(3.1, 8.9, 16.85, 17.15, rim);
+    // stone island with a sculptural pine at the pool's west end
+    B.cyl(4.35, 16.0, y + 0.03, rim + 0.04, 0.55, 'boulder', { seg: 9 });
+    F.tree(B, 4.35, rim + 0.02, 16.0, { kind: 'pine', h: 3.6, r: 1.9, lean: 1.0, pads: 7 });
     // moss garden (south-west) with boulders
     B.prism([[-0.2, 17.6], [3.3, 17.6], [3.3, zSouth(3.3) - 0.15], [0.12, zSouth(0.12) - 0.15]], y + 0.02, y + 0.06, 'moss');
     F.boulder(B, 1.1, y, 18.6, 0.75); F.boulder(B, 2.2, y, 18.9, 0.5); F.boulder(B, 0.5, y, 19.3, 0.4);

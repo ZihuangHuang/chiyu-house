@@ -340,9 +340,13 @@ export function downlights(B, x0, x1, z0, z1, y, sp = 1.4) {
 }
 
 // --------------------------------------------------------------------------- decor
+// Floor finishes are 12 mm boxes on the slab; a rug must sit clearly above them or the two
+// surfaces share a plane and flicker (z-fighting) as the camera moves.
+export const FINISH = 0.012;
 export function rug(B, w, d, mat) {
-  const g = new THREE.BoxGeometry(w, 0.012, d);
-  g.translate(0, 0.006, 0);
+  // top at 27.5 mm: clear of the finish (12 mm) and of lamp and stool bases (20 / 30 mm)
+  const g = new THREE.BoxGeometry(w, 0.0145, d);
+  g.translate(0, FINISH + 0.001 + 0.00725, 0);
   B.add(g, mat, { cat: 'furn', uv: 'keep' });
 }
 
@@ -501,7 +505,7 @@ export function car(B, o = {}) {
   B.rbox(0, 1.05, -0.15, W - 0.22, 0.5, L * 0.5, 0.22, 'glass_blue', { cat: 'glass' });
   B.rbox(0, 1.29, -0.2, W - 0.34, 0.04, L * 0.4, 0.02, paint, F);
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    B.at(x * (W / 2 - 0.12), 0.34, z * wb, 0, () => { const g = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20); g.rotateZ(Math.PI / 2); B.add(g, 'tyre', F); });
+    B.at(x * (W / 2 - 0.13), 0.34, z * wb, 0, () => { const g = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 20); g.rotateZ(Math.PI / 2); B.add(g, 'tyre', F); });
     B.at(x * (W / 2 - 0.0), 0.34, z * wb, 0, () => { const g = new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16); g.rotateZ(Math.PI / 2); B.add(g, 'alu', F); });
   }
   B.box(-0.7, 0.7, 0.6, 0.66, L / 2 - 0.01, L / 2 + 0.005, 'light', { cat: 'light' });

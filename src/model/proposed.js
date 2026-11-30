@@ -174,9 +174,9 @@ function slabs(B) {
   for (const [lvl, top] of [['L2', LV.L2], ['L3', LV.L3], ['RF', LV.RF]]) {
     B.scope({ level: lvl, cat: 'struct' }, () => {
       B.slab(3.05, 9.0, 12.6, 14.8, top, 0.22, 'ceiling');
-      B.box(3.0, 9.05, top - 0.3, top + 0.06, 14.8, 14.86, 'ext_stone');
-      B.box(3.0, 3.05, top - 0.3, top + 0.06, 12.7, 14.86, 'ext_stone');
-      B.box(9.0, 9.05, top - 0.3, top + 0.06, 12.7, 14.86, 'ext_stone');
+      B.box(3.0, 9.05, top - 0.3, top + 0.045, 14.8, 14.86, 'ext_stone');
+      B.box(3.0, 3.05, top - 0.3, top + 0.045, 12.7, 14.86, 'ext_stone');
+      B.box(9.0, 9.05, top - 0.3, top + 0.045, 12.7, 14.86, 'ext_stone');
       B.box(3.05, 9.0, top - 0.25, top - 0.22, 12.7, 14.8, 'teak', { cat: 'finish' });
       F.downlights(B, 3.3, 8.8, 13.0, 14.6, top - 0.25, 1.5);
       if (lvl !== 'RF') {
@@ -292,7 +292,7 @@ function basement(B) {
     B.at(2.1, y0, 8.25, 0, () => F.tvWall(B, { w: 3.4, screen: 2.6 }));
     // Wine cellar
     B.at(10.6, y0, 0.45, 0, () => F.wineWall(B, { w: 3.2, h: 2.6 }));
-    B.at(11.9, y0, 1.85, FACE.W, () => F.wineWall(B, { w: 2.6, h: 2.6, rows: 9 }));
+    B.at(11.88, y0, 1.85, FACE.W, () => F.wineWall(B, { w: 2.6, h: 2.6, rows: 9 }));
     B.at(10.2, y0, 2.2, 0, () => F.rectTable(B, { w: 1.2, d: 0.7, h: 1.0, mat: 'walnut', top: 'stone_dark' }));
     B.at(9.6, y0, 2.2, FACE.E, () => F.stool(B, { h: 0.72 }));
     // Basement WC
@@ -353,12 +353,12 @@ function ground(B) {
     // walnut lattice screen rising through the double-height hall (west wall of 堂屋)
     for (let z = 6.66; z < 12.45; z += 0.12) {
       const y0 = z < 7.72 ? 2.4 : 2.75;
-      B.box(4.56, 4.6, y0, 7.7, z, z + 0.045, 'walnut');
+      B.box(4.61, 4.65, y0, 7.7, z, z + 0.045, 'walnut');
     }
     // display cabinetry under the lattice, with a stone-lined niche
     B.box(4.2, 4.58, 0, 2.75, 7.75, 9.4, 'walnut', { collide: true });
     B.box(4.2, 4.58, 0, 2.75, 11.3, 12.48, 'walnut', { collide: true });
-    B.box(4.2, 4.25, 0, 2.75, 9.4, 11.3, 'stone_dark');
+    B.box(4.2, 4.25, 0.02, 2.73, 9.4, 11.3, 'stone_dark');
     B.box(4.2, 4.58, 0, 0.45, 9.4, 11.3, 'walnut');
     B.box(4.2, 4.58, 2.55, 2.75, 9.4, 11.3, 'walnut');
     for (const z of [8.2, 8.95, 11.7]) B.box(4.58, 4.6, 0.2, 2.6, z - 0.002, z + 0.002, 'lacquer_black');
@@ -486,6 +486,7 @@ function second(B) {
     fin(B, 2.85, 4.45, 4.15, 7.9, y0, 'oak_floor');
     fin(B, -0.2, 4.45, 7.95, 12.5, y0, 'oak_floor');
     fin(B, 4.6, 8.85, 3.4, 6.05, y0, 'oak_floor');
+    fin(B, 4.6, 8.5, 6.05, 6.88, y0, 'oak_floor');
     fin(B, 8.95, 12.2, 0.1, 6.05, y0, 'oak_floor');
     fin(B, 0.1, 2.75, 4.15, 5.95, y0, 'marble');
     fin(B, -0.2, 2.75, 6.05, 7.85, y0, 'marble');
@@ -757,7 +758,7 @@ function roofLevel(B) {
 
   // Pavilion roof: low hipped roof in dark standing-seam metal over a teak soffit
   B.scope({ level: 'RF', cat: 'roof' }, () => {
-    B.slab(-0.1, 12.4, -0.1, 6.3, LV.PH, 0.25, 'ceiling', { walk: false });
+    B.slab(-0.06, 12.36, -0.06, 6.26, LV.PH, 0.25, 'ceiling', { walk: false });
     hipRoof(B, -1.1, 13.4, -1.1, 7.3, LV.PH + 0.15, 1.55, 0.22);
   });
 }
@@ -811,9 +812,9 @@ function porch(B) {
     B.walkFlat(3.05, 8.95, 13.2, 14.85, 0);
     // light well to the half-basement, bridged by a bronze grating
     B.box(3.1, 8.9, GRADE - 0.15, GRADE - 0.05, 12.7, 13.25, 'gravel');
-    for (let x = 3.12; x < 8.9; x += 0.08) B.box(x, x + 0.025, -0.06, 0, 12.7, 13.25, 'bronze_dark');
+    for (let x = 3.12; x < 8.9; x += 0.08) B.box(x, x + 0.025, -0.06, -0.002, 12.71, 13.19, 'bronze_dark');
     B.box(3.1, 8.9, -0.08, -0.06, 12.7, 12.74, 'bronze_dark');
-    B.box(3.1, 8.9, -0.08, -0.06, 13.21, 13.25, 'bronze_dark');
+    B.box(3.1, 8.9, -0.08, -0.06, 13.16, 13.2, 'bronze_dark');
     B.walkFlat(3.1, 8.9, 12.7, 13.25, 0);
     // steps down to the courtyard on both sides (as drawn)
     flight(B, { x0: 0.4, x1: 3.1, z0: 13.3, z1: 14.8, dir: '+x', y0: GRADE, y1: 0, n: 9, tread: 'stone_floor', body: 'ext_base' });
