@@ -109,14 +109,21 @@ export class Environment {
     this.ctx = { variant, floor };
     this.updateLamps();
   }
+  // While walking, the few lights follow the walker: the lamps nearest to them, on their own floor
+  // first (otherwise rooms away from the ground floor stay dark at night).
+  setLampFocus(pos) {
+    this.focus = pos ? pos.clone() : null;
+    this.updateLamps();
+  }
   updateLamps() {
     const ctx = this.ctx || { variant: 'new', floor: 'ALL' };
-    const order = ['B1', 'L1', 'MZ', 'L2', 'L3', 'RF'];
     let cands = this.lampDefs.filter((l) => (l.variant === ctx.variant || l.variant === 'both'));
-    if (ctx.floor !== 'ALL') {
-      const fi = order.indexOf(ctx.floor);
+    if (this.focus) {
+      const f = this.focus;
+      const cost = (l) => Math.hypot(l.pos[0] - f.x, l.pos[2] - f.z) + 6 * Math.max(0, Math.abs(l.pos[1] - f.y - 1.2) - 1.6);
+      cands = cands.slice().sort((a, b) => cost(a) - cost(b));
+    } else if (ctx.floor !== 'ALL') {
       cands = cands.filter((l) => l.level === ctx.floor || (l.level === 'SITE')).sort((a, b) => (b.level === ctx.floor) - (a.level === ctx.floor) || b.power - a.power);
-      void fi;
     } else {
       const pri = (l) => (l.tag ? 10 : 0) + l.power + (l.level === 'L1' ? 0.5 : 0);
       cands = cands.slice().sort((a, b) => pri(b) - pri(a));

@@ -3,7 +3,8 @@
 // furniture; follows floors, ramps and stairs.
 import * as THREE from 'three';
 
-const EYE = 1.6, RADIUS = 0.24, STEP_UP = 0.45, STEP_DOWN = 0.65;
+// RADIUS 0.2: a 40 cm body passes the 43–45 cm gaps between chairs, tables and walls
+const EYE = 1.6, RADIUS = 0.2, STEP_UP = 0.45, STEP_DOWN = 0.65;
 
 export class Walker {
   constructor(camera, dom, hud) {

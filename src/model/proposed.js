@@ -145,6 +145,9 @@ function slabs(B) {
     B.slab(-0.3, 12.3, 6.1, 12.6, 0, 0.3, 'ceiling');
   });
   B.scope({ level: 'MZ', cat: 'struct' }, () => B.slab(0, 4.5, 0, 6.0, LV.MZ, 0.15, 'ceiling'));
+  // door thresholds from the stair landings into the mezzanine and the garage (through the 200 mm wall)
+  B.walkFlat(4.4, 4.65, 0.3, 1.1, LV.MZ);
+  B.walkFlat(4.35, 4.65, 0.3, 1.1, LV.GAR);
   B.scope({ level: 'L2', cat: 'struct' }, () => {
     B.slab(0, 4.5, 0, 6.1, LV.L2, 0.25, 'ceiling');
     B.slab(-0.3, 4.5, 6.1, 12.6, LV.L2, 0.25, 'ceiling');
@@ -268,9 +271,9 @@ function basement(B) {
     B.box(11.95, 12.2, y0, -1.45, 3.5, 12.5, 'mirror');
   });
   B.scope({ level: 'B1', cat: 'furn' }, () => {
-    // Garage: two cars, tool wall
-    B.at(2.28, GRADE, 1.55, FACE.W, () => F.car(B, { paint: 'car_paint' }));
-    B.at(2.28, GRADE, 4.45, FACE.W, () => F.car(B, { paint: 'car_paint2' }));
+    // Garage: two cars, tool wall (a 55 cm walkway along the north wall from the stair door)
+    B.at(2.28, GRADE, 1.7, FACE.W, () => F.car(B, { paint: 'car_paint' }));
+    B.at(2.28, GRADE, 4.6, FACE.W, () => F.car(B, { paint: 'car_paint2' }));
     B.box(0.15, 4.3, GRADE, GRADE + 2.2, 5.75, 5.9, 'oak');
     // Gym (east, along the mirror wall)
     B.at(11.3, y0, 4.9, FACE.N, () => F.treadmill(B));
@@ -815,7 +818,7 @@ function porch(B) {
     for (let x = 3.12; x < 8.9; x += 0.08) B.box(x, x + 0.025, -0.06, -0.002, 12.71, 13.19, 'bronze_dark');
     B.box(3.1, 8.9, -0.08, -0.06, 12.7, 12.74, 'bronze_dark');
     B.box(3.1, 8.9, -0.08, -0.06, 13.16, 13.2, 'bronze_dark');
-    B.walkFlat(3.1, 8.9, 12.7, 13.25, 0);
+    B.walkFlat(3.1, 8.9, 12.5, 13.25, 0); // overlaps the hall floor: no gap at the front door
     // steps down to the courtyard on both sides (as drawn)
     flight(B, { x0: 0.4, x1: 3.1, z0: 13.3, z1: 14.8, dir: '+x', y0: GRADE, y1: 0, n: 9, tread: 'stone_floor', body: 'ext_base' });
     flight(B, { x0: 8.9, x1: 11.6, z0: 13.3, z1: 14.8, dir: '-x', y0: GRADE, y1: 0, n: 9, tread: 'stone_floor', body: 'ext_base' });
@@ -851,18 +854,18 @@ function labels(B) {
   L('B1', 2.1, -2.0, 10.3, 'KTV', 'KTV', [2.1, -3.2, 9.0, Math.PI]);
   L('B1', 10.6, -2.0, 1.7, 'Wine cellar', '酒水储藏室', [10.6, -3.2, 2.8, 0]);
   L('B1', 1.3, -2.2, 7.0, 'WC', '卫生间');
-  L('B1', 2.3, -0.2, 3.0, 'Garage', '车库', [2.3, -1.6, 4.9, 0]);
+  L('B1', 2.3, -0.2, 3.0, 'Garage', '车库', [4.2, -1.6, 0.42, 1.87]);
   L('B1', 8.3, -2.0, 2.2, 'Store', '储藏间');
   L('L1', 6.45, 1.6, 9.5, 'Main hall', '堂屋', [6.45, 0, 11.9, 0]);
-  L('L1', 10.6, 1.6, 9.6, 'Living room', '客厅', [10.6, 0, 12.0, 0]);
+  L('L1', 10.6, 1.6, 9.6, 'Living room', '客厅', [10.7, 0, 6.85, Math.PI]);
   L('L1', 10.6, 1.6, 4.6, 'Dining', '餐厅', [9.2, 0, 3.9, -2.4]);
-  L('L1', 10.6, 1.6, 1.8, 'Kitchen', '厨房', [10.6, 0, 3.0, 0]);
+  L('L1', 10.6, 1.6, 1.8, 'Kitchen', '厨房', [10.6, 0, 2.85, 0]);
   L('L1', 2.0, 1.6, 10.8, 'Elder’s bedroom', '老人房', [3.2, 0, 10.0, 1.6]);
   L('L1', 1.6, 1.6, 8.95, 'Dressing', '更衣间');
   L('L1', 0.6, 1.6, 7.4, 'Bath', '卫');
   L('L1', 2.2, 1.6, 6.9, 'WC', '卫');
   L('L1', 6.6, 1.6, 4.4, 'Stair hall', '楼梯厅', [6.6, 0, 4.7, 0]);
-  L('MZ', 1.5, 3.1, 2.0, 'Card room', '棋牌室', [2.8, 1.5, 3.0, 0.8]);
+  L('MZ', 1.5, 3.1, 2.0, 'Card room', '棋牌室', [3.4, 1.5, 3.0, 1.0]);
   L('MZ', 3.2, 3.1, 4.9, 'Tea counter', '茶水台');
   L('MZ', 1.0, 3.1, 5.1, 'WC', '卫');
   L('L2', 1.6, 6.1, 2.0, 'Bedroom', '卧室', [2.3, 4.5, 3.4, 0.6]);
@@ -871,11 +874,11 @@ function labels(B) {
   L('L2', 1.3, 6.1, 5.05, 'Bath', '卫');
   L('L2', 1.3, 6.1, 7.0, 'En-suite', '卫');
   L('L2', 8.5, 6.1, 9.5, 'Void over hall', '上空');
-  L('L2', 6.0, 6.0, 13.8, 'Balcony', '阳台', [6.0, 4.5, 13.4, Math.PI]);
+  L('L2', 6.0, 6.0, 13.8, 'Balcony', '阳台', [4.2, 4.5, 13.2, Math.PI + 0.45]);
   L('L3', 6.9, 9.6, 9.6, 'Family room', '家庭厅', [5.3, 8.0, 11.8, 0.8]);
   L('L3', 7.35, 9.6, 6.3, 'Bar', '吧台');
   L('L3', 1.5, 9.6, 1.8, 'West bedroom', '西卧室', [2.3, 8.0, 3.2, 0.6]);
-  L('L3', 1.8, 9.6, 11.0, 'Master bedroom', '主卧', [3.3, 8.0, 11.4, 1.4]);
+  L('L3', 1.8, 9.6, 11.0, 'Master bedroom', '主卧', [3.4, 8.0, 10.9, 1.4]);
   L('L3', 1.3, 9.6, 8.6, 'Dressing', '更衣间');
   L('L3', 10.8, 9.6, 1.6, 'East bedroom', '东卧室', [9.5, 8.0, 2.5, -1.6]);
   L('L3', 10.8, 9.6, 10.5, 'Guest room', '客房', [9.5, 8.0, 9.5, -1.6]);

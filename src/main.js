@@ -400,7 +400,15 @@ function setVariant(v) {
   $('#note').hidden = v !== 'old';
   syncFloorRail();
   applyVisibility();
-  if (state.walk) walker.setWorld(model.colliders, model.walk, state.variant);
+  if (state.walk) {
+    walker.setWorld(model.colliders, model.walk, state.variant);
+    fillWalkMenu(0);
+    // the existing house is modelled without an interior: from inside, go back to the courtyard
+    const p = walker.pos, inside = p.x > -1 && p.x < 12.6 && p.z > -0.5 && p.z < 12.8;
+    if ((v === 'old' && inside) || !walker.tryMove(p.x, p.z)) walker.enter(walkSpawns()[0].spawn);
+    lampFocus.copy(walker.pos); env.setLampFocus(lampFocus);
+    requestRender();
+  }
   toast(t(v === 'old' ? 'toast.old' : 'toast.new'), 1800);
 }
 
@@ -481,7 +489,7 @@ function bindUI() {
     if (e.key === 'Escape') { if (state.walk && !document.pointerLockElement) exitWalk(); closePops(); }
     if (!state.walk) {
       const idx = { '0': 'ALL', '1': 'L1', '2': 'L2', '3': 'L3', '4': 'RF', b: 'B1', m: 'MZ' }[e.key.toLowerCase()];
-      if (idx) setFloor(idx);
+      if (idx && !document.querySelector(`#floors button[data-f="${idx}"]`)?.disabled) setFloor(idx);
     }
   });
 }
@@ -522,7 +530,8 @@ let saved = null;
 const SHORT = { B1: { en: 'B1', zh: '负一层' }, L1: { en: '1F', zh: '一层' }, MZ: { en: 'M', zh: '夹层' }, L2: { en: '2F', zh: '二层' }, L3: { en: '3F', zh: '三层' }, RF: { en: 'Roof', zh: '屋顶' } };
 function walkSpawns() {
   const zh = getLang() === 'zh';
-  const list = [{ name: t('walk.courtyard'), spawn: [6.4, -1.6, 17.35, 0] }];
+  // south-east corner of the yard: the pool, the pine and the porch ahead
+  const list = [{ name: t('walk.courtyard'), spawn: [11.3, -1.6, 17.35, 1.12] }];
   for (const l of model.labels) {
     if (!l.spawn || l.variant !== state.variant) continue;
     const fl = SHORT[l.level] ? tx(SHORT[l.level]) + ' · ' : '';
@@ -554,6 +563,7 @@ function enterWalk() {
   if (fromFloor !== 'ALL') { const j = spawns.findIndex((s) => s.level === fromFloor); if (j > 0) idx = j; }
   fillWalkMenu(idx);
   walker.enter(spawns[idx].spawn);
+  lampFocus.copy(walker.pos); env.setLampFocus(lampFocus);
   $('#walkhud').hidden = false;
   document.body.classList.add('walking');
   $('#t-walk').classList.add('on'); $('#t-orbit').classList.remove('on');
@@ -564,6 +574,7 @@ function enterWalk() {
 function exitWalk() {
   if (!state.walk) return;
   walker.exit();
+  env.setLampFocus(null); lampFocus.set(1e6, 0, 0);
   state.walk = false;
   controls.enabled = true;
   $('#walkhud').hidden = true;
@@ -584,6 +595,7 @@ function exitWalk() {
 
 // ------------------------------------------------------------------ loop
 const clock = new THREE.Clock();
+const lampFocus = new THREE.Vector3(1e6, 0, 0);
 const compass = $('#compass .needle');
 let frameTimes = [], lastAdjust = 0;
 // Ambient occlusion (GTAO) — on by default on desktop, optional elsewhere
@@ -623,8 +635,10 @@ function loop() {
   const dt = clock.getDelta();
   let active = false;
   if (stepTween(dt)) active = true;
-  if (state.walk) { if (walker.update(dt)) active = true; }
-  else {
+  if (state.walk) {
+    if (walker.update(dt)) active = true;
+    if (env.night > 0.02 && walker.pos.distanceTo(lampFocus) > 1) { lampFocus.copy(walker.pos); env.setLampFocus(lampFocus); }
+  } else {
     if (controls.update()) active = true;
     if (camera.position.y < MIN_CAMERA_Y) { camera.position.y = MIN_CAMERA_Y; active = true; }
   }

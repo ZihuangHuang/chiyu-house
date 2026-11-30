@@ -64,6 +64,8 @@ export class Builder {
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     for (const name of Object.keys(g.attributes)) if (!KEEP.has(name)) g.deleteAttribute(name);
     g.morphAttributes = {};
+    let local = null;
+    if (opts.collide) { g.computeBoundingBox(); local = g.boundingBox.clone(); }
     g.applyMatrix4(this.matrix);
     const variant = opts.variant ?? this.variant;
     const level = opts.level ?? this.level;
@@ -72,11 +74,7 @@ export class Builder {
     let b = this.buckets.get(key);
     if (!b) { b = { variant, level, cat, matKey, geoms: [] }; this.buckets.set(key, b); }
     b.geoms.push(g);
-    if (opts.collide) {
-      g.computeBoundingBox();
-      const bb = g.boundingBox;
-      this.colliders.push({ min: bb.min.toArray(), max: bb.max.toArray(), variant });
-    }
+    if (opts.collide) this.addCollider(local, variant);
     this.count++;
     return g;
   }
@@ -145,6 +143,25 @@ export class Builder {
     const g = this.box(x0, x1, top - thick, top, z0, z1, mat, opts);
     if (opts.walk !== false) this.walkFlat(x0, x1, z0, z1, top, opts.variant);
     return g;
+  }
+  // Walk colliders are axis-aligned boxes. A box turned off the axes (the slanted boundary walls,
+  // turned furniture) is cut into 40 cm slices first, so the boxes hug it instead of blocking the
+  // whole triangle of ground beside it.
+  addCollider(local, variant) {
+    const e = this.matrix.elements;
+    const skew = Math.abs(e[0]) > 0.02 && Math.abs(e[2]) > 0.02;
+    const lenX = local.max.x - local.min.x, lenZ = local.max.z - local.min.z;
+    const alongX = lenX >= lenZ;
+    const n = skew ? Math.max(1, Math.ceil((alongX ? lenX : lenZ) / 0.4)) : 1;
+    const box = new THREE.Box3(), v = new THREE.Vector3(), s = new THREE.Box3();
+    for (let i = 0; i < n; i++) {
+      s.copy(local);
+      if (alongX) { s.min.x = local.min.x + (lenX * i) / n; s.max.x = local.min.x + (lenX * (i + 1)) / n; }
+      else { s.min.z = local.min.z + (lenZ * i) / n; s.max.z = local.min.z + (lenZ * (i + 1)) / n; }
+      box.makeEmpty();
+      for (let k = 0; k < 8; k++) box.expandByPoint(v.set(k & 1 ? s.max.x : s.min.x, k & 2 ? s.max.y : s.min.y, k & 4 ? s.max.z : s.min.z).applyMatrix4(this.matrix));
+      this.colliders.push({ min: box.min.toArray(), max: box.max.toArray(), variant });
+    }
   }
   walkFlat(x0, x1, z0, z1, y, variant) {
     this.walk.push({ t: 'flat', x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), y, variant: variant ?? this.variant });

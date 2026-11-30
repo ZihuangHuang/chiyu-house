@@ -32,7 +32,16 @@ export function buildContext(B) {
     g(-R, -0.4, -0.1, 12.7);
     g(-0.4, -0.1, -0.1, 6.0);
     g(12.4, R, -0.1, 12.7);
-    B.walkFlat(-60, 60, -60, 60, GRADE, 'both');
+    // walkable ground follows the field: never under the house, or the garage-level plane would
+    // hold the walker in mid-air over the basement stair
+    const w = (x0, x1, z0, z1) => B.walkFlat(x0, x1, z0, z1, GRADE, 'both');
+    w(-60, 60, -60, -0.1);
+    w(-60, 3.1, 12.7, 13.25);
+    w(8.9, 60, 12.7, 13.25);
+    w(-60, 60, 13.25, 60);
+    w(-60, -0.4, -0.1, 12.7);
+    w(-0.4, -0.1, -0.1, 6.0);
+    w(12.4, 60, -0.1, 12.7);
   });
   B.scope({ variant: 'both', level: 'SITE', cat: 'site' }, () => {
     const road = [[-7.4, -40], [-6.7, -3.6], [-3.5, 21], [-3.1, 45], [-0.3, 45], [0.15, 20.1], [-0.75, 12.75], [-0.45, 12.7], [-0.45, 6.0], [-0.15, 6.0], [-0.15, -0.2], [14.0, -0.35], [16.4, -1.2], [13.3, -4.3], [-2.3, -2.95], [-3.4, -40]];
