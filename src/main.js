@@ -246,16 +246,56 @@ function focusFloor(id) {
   flyTo(tgt.clone().add(off).toArray(), tgt.toArray(), 1.0);
 }
 
+// Viewpoints are composed for a landscape screen. For narrower screens (an upright phone):
+// - w: the width in metres, at the target, that must stay in frame (see frameView);
+// - tall: a separate upright composition for views with no room to step back.
 const VIEWS = [
-  { en: 'Aerial', zh: '鸟瞰', pos: [-17, 22, 35], tgt: [6.2, 4.6, 8.5] },
-  { en: 'Courtyard', zh: '庭院', pos: [0.9, 0.3, 17.5], tgt: [7.6, 2.2, 12.0], fov: 62 },
-  { en: 'Street corner', zh: '路口街景', pos: [-5.6, -0.1, -7.2], tgt: [6.0, 4.0, 4.0] },
-  { en: 'Front elevation', zh: '南立面', pos: [6.2, 6.0, 52], tgt: [6.2, 6.0, 8.0], fov: 30 },
-  { en: 'Plan view', zh: '俯视平面', pos: [6.2, 62, 8.4], tgt: [6.2, 0, 8.3] },
-  { en: 'Main hall', zh: '堂屋', pos: [6.4, 1.55, 12.2], tgt: [6.4, 3.2, 6.0], floor: 'ALL' },
-  { en: 'Roof terrace', zh: '屋顶露台', pos: [1.2, 13.3, 12.1], tgt: [6.8, 12.6, 4.5] },
-  { en: 'North lantern', zh: '北立面灯笼', pos: [9.5, 2.0, -11.5], tgt: [6.6, 5.5, 0.0] },
+  { en: 'Aerial', zh: '鸟瞰', pos: [-17, 22, 35], tgt: [6.2, 4.6, 8.5], w: 26 },
+  { en: 'Courtyard', zh: '庭院', pos: [0.9, 0.3, 17.5], tgt: [7.6, 2.2, 12.0], fov: 62,
+    tall: { pos: [0.9, 0.3, 17.5], tgt: [7.3, 1.9, 14.65], fov: 80 } },
+  { en: 'Street corner', zh: '路口街景', pos: [-5.6, -0.1, -7.2], tgt: [6.0, 4.0, 4.0],
+    tall: { pos: [-5.6, -0.1, -7.2], tgt: [6.0, 5.6, 4.0], w: 17, maxFov: 68 } },
+  { en: 'Front elevation', zh: '南立面', pos: [6.2, 6.0, 52], tgt: [6.2, 6.0, 8.0], fov: 30, w: 15.5 },
+  { en: 'Plan view', zh: '俯视平面', pos: [6.2, 62, 8.4], tgt: [6.2, 0, 8.3], w: 22 },
+  { en: 'Main hall', zh: '堂屋', pos: [6.4, 1.55, 12.2], tgt: [6.4, 3.2, 6.0],
+    tall: { pos: [6.4, 1.55, 12.2], tgt: [6.4, 3.4, 6.0], fov: 80 } },
+  { en: 'Roof terrace', zh: '屋顶露台', pos: [1.2, 13.3, 12.1], tgt: [6.8, 12.6, 4.5],
+    tall: { pos: [1.2, 13.3, 12.1], tgt: [7.2, 12.9, 5.0], fov: 78 } },
+  // seen from above the lane: the neighbour across it leaves no room to stand back at street level
+  { en: 'North lantern', zh: '北立面灯笼', pos: [23.5, 17.5, -17.5], tgt: [6.4, 5.2, 1.5], fov: 44, w: 18 },
 ];
+
+// Fits a viewpoint to the screen's shape. An upright phone sees far less from side to side
+// through the same lens, so the lens widens (up to 60°, or the view's maxFov) until w fits;
+// if that is not enough the camera steps back along its line of sight (level, when it looks
+// up), stopping short of anything in the way such as a neighbour's house.
+const _ray = new THREE.Ray(), _box = new THREE.Box3(), _hit = new THREE.Vector3();
+function frameView(v) {
+  const a = camera.aspect;
+  const src = a < 1 && v.tall ? v.tall : v;
+  const pos = new THREE.Vector3(...src.pos), tgt = new THREE.Vector3(...src.tgt);
+  let fov = src.fov ?? (coarse ? 48 : 40);
+  const across = (f) => Math.tan(THREE.MathUtils.degToRad(f / 2)) * a; // tan of half the width angle
+  const need = src.w ? src.w / 2 / pos.distanceTo(tgt) : 0;
+  if (need > across(fov)) {
+    fov = Math.min(src.maxFov ?? 60, THREE.MathUtils.radToDeg(2 * Math.atan(need / a)));
+    let step = (need / across(fov) - 1) * pos.distanceTo(tgt);
+    if (step > 0.01) {
+      const dir = pos.clone().sub(tgt);
+      if (dir.y < 0) dir.y = 0;
+      dir.normalize();
+      _ray.set(pos, dir);
+      for (const c of model.colliders) {
+        if (c.variant !== 'both' && c.variant !== state.variant) continue;
+        _box.min.fromArray(c.min); _box.max.fromArray(c.max); _box.expandByScalar(0.6);
+        if (_box.containsPoint(pos)) continue;
+        if (_ray.intersectBox(_box, _hit)) step = Math.min(step, _hit.distanceTo(pos));
+      }
+      pos.addScaledVector(dir, step);
+    }
+  }
+  return { pos: pos.toArray(), tgt: tgt.toArray(), fov };
+}
 
 // ------------------------------------------------------------------ section planes
 const plane = new THREE.Plane();
@@ -457,7 +497,8 @@ function buildViewList() {
     b.addEventListener('click', () => {
       if (state.walk) exitWalk();
       if (state.floor !== 'ALL') setFloor('ALL', { fly: false });
-      flyTo(v.pos, v.tgt, 1.3, v.fov ?? (coarse ? 48 : 40));
+      const f = frameView(v);
+      flyTo(f.pos, f.tgt, 1.3, f.fov);
       if (innerWidth < 720) closePops();
     });
     list.appendChild(b);
@@ -615,6 +656,7 @@ function applyDpr() {
 function onResize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  if (state.walk) walker.fitLens(); // e.g. the phone was turned
   renderer.setSize(innerWidth, innerHeight);
   if (composer) composer.setSize(innerWidth, innerHeight);
   requestRender();
@@ -715,11 +757,8 @@ function offerDownload() {
   camera.position.set(-30, 34, 58);
   controls.target.set(6.2, 2.5, 8.5);
   controls.update();
-  const v = VIEWS[0];
-  const k = portraitBoost();
-  const tgt = new THREE.Vector3(...v.tgt);
-  const pos = new THREE.Vector3(...v.pos).sub(tgt).multiplyScalar(k).add(tgt);
-  flyTo(pos.toArray(), v.tgt, 2.2);
+  const f = frameView(VIEWS[0]);
+  flyTo(f.pos, f.tgt, 2.2, f.fov);
   offerDownload();
   loaded = true;
   registerServiceWorker();

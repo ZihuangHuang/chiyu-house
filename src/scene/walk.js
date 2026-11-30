@@ -42,10 +42,18 @@ export class Walker {
     this.yaw = yaw ?? 0; this.pitch = -0.05;
     this.active = true;
     this.keys.clear(); this.move.set(0, 0);
-    this.camera.fov = matchMedia('(pointer: coarse)').matches ? 72 : 68;
     this.camera.near = 0.05;
-    this.camera.updateProjectionMatrix();
+    this.fitLens();
     this._apply();
+  }
+  // About 70° tall, and wider on narrow screens: an upright phone would otherwise see a 37° slot
+  // across, so the lens opens (up to 88° tall) to keep about 52° across.
+  fitLens() {
+    const base = matchMedia('(pointer: coarse)').matches ? 72 : 68;
+    const across = Math.tan(THREE.MathUtils.degToRad(26));
+    const fit = THREE.MathUtils.radToDeg(2 * Math.atan(across / this.camera.aspect));
+    this.camera.fov = Math.min(88, Math.max(base, fit));
+    this.camera.updateProjectionMatrix();
   }
   exit() {
     this.active = false;

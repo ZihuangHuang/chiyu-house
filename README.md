@@ -164,7 +164,7 @@ Chinese name underneath.
 | Roof | show or hide the pavilion roof | same |
 | Existing / Renovated | top-right switch | same |
 | Light | time of day from 05:30 to 21:00 (night turns on interior lighting) · ambient occlusion | same (AO is off by default) |
-| Views | aerial, courtyard, street corner, south elevation, plan, main hall, roof terrace, north lantern | same |
+| Views | aerial, courtyard, street corner, south elevation, plan, main hall, roof terrace, north lantern | same, recomposed for an upright screen |
 
 When you pick a single floor, the house is cut about 2.5 m above that floor, like a plan model, and its
 rooms are labelled. In walk mode, the **Go to** menu jumps you to any room.
