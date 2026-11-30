@@ -1,0 +1,19 @@
+{
+  "name": "chiyu-house",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive 3D renovation model of the Chiyu family house",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "build:single": "vite build && node scripts/make-single.mjs"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.11"
+  }
+}

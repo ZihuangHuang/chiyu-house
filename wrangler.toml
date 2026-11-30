@@ -1,0 +1,4 @@
+# Cloudflare Pages (used by `npx wrangler pages deploy`; the dashboard Git import also works)
+name = "chiyu-house"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
