@@ -37,7 +37,18 @@ npm run build:single
 
 This writes `dist/chiyu-house.html` and a ready-to-upload `site/` folder. Upload either to any
 static host and open the link on any device. On a desktop you can also double-click the HTML file
-to open it in Chrome, Edge or Safari.
+to open it in Chrome, Edge or Safari. The live site offers the same file under Notes → Offline
+copy.
+
+**Opening a saved copy from disk.** Browsers won't run module scripts on pages opened as files
+(`file://`), and a page built that way hangs on "Preparing materials…". This build avoids that:
+- `dist/chiyu-house.html` is one file with everything inside, so it opens anywhere on a computer.
+- `dist/index.html` works when its `assets` folder stays beside it.
+- A copy made with the browser's "Save Page As → Webpage, Complete" also opens.
+
+Two things still don't work. The repo's top-level `index.html` is the source and needs
+`npm run dev`. Phones don't run 3D pages opened as files (iOS Files, WeChat file preview), so
+send the web link instead.
 
 The site has no server code and no accounts, and it doesn't depend on Claude. Everything it needs
 is in the build. The only outside request is an optional web font, which loads without blocking.

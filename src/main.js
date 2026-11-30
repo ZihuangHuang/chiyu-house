@@ -1,4 +1,3 @@
-import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -81,7 +80,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.localClippingEnabled = true;
-$('#stage').appendChild(renderer.domElement);
+$('#stage').replaceChildren(renderer.domElement);
+// a page saved with "Save Page As" keeps the finished state; show the loader again
+$('#loader').hidden = false;
+$('#loader').classList.remove('done');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcfd8de);
@@ -617,6 +619,14 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock.getDelta(); requestRender(); } });
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); toast(t('toast.lost'), 8000); });
 
+// Offer the single-file copy for offline use, only where the site actually hosts it
+function offerDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  fetch('./chiyu-house.html', { method: 'HEAD' })
+    .then((r) => { if (r.ok && /html/.test(r.headers.get('content-type') || '')) for (const el of document.querySelectorAll('.offline')) el.hidden = false; })
+    .catch(() => {});
+}
+
 // ------------------------------------------------------------------ start
 (async () => {
   try {
@@ -641,6 +651,7 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefau
   const tgt = new THREE.Vector3(...v.tgt);
   const pos = new THREE.Vector3(...v.pos).sub(tgt).multiplyScalar(k).add(tgt);
   flyTo(pos.toArray(), v.tgt, 2.2);
+  offerDownload();
   $('#loader').classList.add('done');
   setTimeout(() => { $('#loader').hidden = true; }, 900);
   loop();

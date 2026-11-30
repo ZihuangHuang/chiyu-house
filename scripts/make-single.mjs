@@ -2,7 +2,7 @@
 //   node scripts/make-single.mjs
 //   dist/chiyu-house.html  – one file to host anywhere (or open from disk on a desktop)
 //   site/index.html        – the same file, ready to publish as a static website
-//   dist/artifact.html     – the same app as body content, for publishing as a Claude page
+//   .artifact/artifact.html – the same app as body content, for publishing as a Claude page
 //
 // The standalone files load the Google font without blocking. Google is unreachable in mainland
 // China, so the page must render with system fonts (PingFang, HarmonyOS Sans, etc.) when it fails.
@@ -44,7 +44,7 @@ ${fontAsync}
 </head>
 <body>
 ${app}
-<script type="module">${js}</script>
+<script>${js}</script>
 </body>
 </html>
 `;
@@ -59,7 +59,8 @@ const page = `<title>Chiyu House</title>
 <link rel="stylesheet" href="${FONT_URL}">
 <style>html,body{height:100%;margin:0}${css}</style>
 ${app}
-<script type="module">${js}</script>
+<script>${js}</script>
 `;
-writeFileSync(join(dist, 'artifact.html'), page);
-console.log(`wrote dist/chiyu-house.html and site/index.html (${(full.length / 1024).toFixed(0)} KB), dist/artifact.html`);
+mkdirSync(join(root, '.artifact'), { recursive: true });
+writeFileSync(join(root, '.artifact', 'artifact.html'), page);
+console.log(`wrote dist/chiyu-house.html and site/index.html (${(full.length / 1024).toFixed(0)} KB), .artifact/artifact.html`);
